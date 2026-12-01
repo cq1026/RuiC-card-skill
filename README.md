@@ -1,11 +1,13 @@
 # ✦ RuiC Card Skill
 
-> 一个 **Codex Skill**：把小时候文具店门口那种会闪的全息卡**复刻**到浏览器里。
+[English](README.en.md) | **中文**
+
+> 一个**通用 Agent Skill**：不挑宿主，**多模态模型都能用**——把小时候文具店门口那种会闪的全息卡**复刻**到浏览器里。
 > 说一句话，就得到一张会随视角流光、带层次景深的 3D 闪卡网页，外加一个可以随便改的 Blender 工程。
 
 小时候买不起的闪卡，现在你想印谁就印谁。这是你的私人卡牌工坊。
 
-**它是一台全自动闪卡生产线**：你给一句话或一张参考图，剩下全交给 Codex——
+**它是一台全自动闪卡生产线**：你给一句话或一张参考图，剩下全交给模型——
 
 1. **画四层图**：主体、背景、线稿、文字，画在同一块画布、同一套坐标里
 2. **搭 3D 场景**：Blender 建卡牌几何，把四层图按景深在空间里"撑开"——主体前凸、背景后缩
@@ -27,6 +29,8 @@
 
 [▶ 观看调整前完整视频](assets/demo-before.mp4)
 
+演示效果由 **DeepSeek V4.1 Flash** 实现。
+
 ### 调整后 · 层距收紧（现默认）
 
 调整后：各层收近一档，卡片整体更紧凑，仍保留层次景深——这是当前出厂默认效果：
@@ -35,15 +39,18 @@
 
 [▶ 观看调整后完整视频](assets/demo-after.mp4)
 
+演示效果由 **DeepSeek V4.1 Flash** 实现。
+
 ---
 
 ## ✨ 特性
 
 - **一句话出卡**：描述或参考图 → 分层图 → 配置 → 流水线 → 网页，全程自动，你只负责想
+- **不挑宿主、不挑模型**：不绑定某一家——流水线里模型要自己画四层图、自己打开渲染帧判断对不对，所以**只要是多模态模型**（能出图、能看图），配任何读 `SKILL.md` 的宿主都能跑通
 - **真 3D 层次景深**：主体前凸、背景后缩，层与层随视角错开，不是一张平面贴图
 - **视点流光**：镭射彩虹的相位跟着视角走，转到哪闪到哪；烫金 / 银箔 / 珠光 / 原画四种卡面质感
 - **浏览器里随便玩**：拖拽旋转、翻面、景深/光泽/画面比例滑块，手机横竖屏都适配
-- **出厂自带验收**：`node scripts/verify_web.mjs <项目>` 自己拉起无头浏览器和本地服务，把拖拽、翻面、缩放、键盘、五个滑块、四种质感、截图下载、390px 窄屏、减动效逐项跑完，并且比对**真实画面帧**（不是只看滑杆读数变没变），报告和截图落进 `verification/`
+- **出厂自带验收**：`node scripts/verify_web.mjs <项目>` 自己拉起无头浏览器和本地服务，把拖拽、翻面、缩放、键盘、五个滑块、四种质感、截图下载、390px 窄屏、减动效逐项跑完，并且比对**真实画面帧**（不是只看滑杆读数变没变），报告和截图落进 `verification/`。macOS / Windows / Linux 都能跑，无 GUI 的容器与 root 环境同样直接可用
 - **免装 Blender**：官方便携版自动下载、SHA-256 校验后装进项目目录，不污染系统环境
 - **网页零依赖请求**：查看器打包成单文件（three + 图标全部内联），广告拦截插件无从下手；即使浏览器关了硬件加速，也有 CSS-3D 分层兜底，绝不会白屏
 - **可编辑交付**：`card.blend` 真工程 + 透明分层 PNG + `card-config.json`，想改哪层改哪层
@@ -55,17 +62,15 @@
 
 ### 安装
 
-把这个目录放进 Codex 的 skills 目录（目录名即 skill 名）：
-
-```
-~/.codex/skills/RuiC-card-skill/
-```
+skill 本体就是 `SKILL.md` + Markdown + 纯 Python/Node 脚本，**不绑定任何宿主，也不绑定任何一家模型**——只要宿主能读 `SKILL.md`、并且跑的是**多模态模型**（能生成图像、能看图），把它放进宿主的 skills 目录就能用（目录名即 skill 名；通用约定是 `~/.agents/skills/`，别的宿主换成自己的 skills 目录即可）。
 
 ### 环境
 
-- Python 3 + Pillow
+- 模型：**多模态**（要能出图、也要能看图判断渲染帧；纯文本模型做不了这两步）
+- Python **3.9+** + Pillow（`ensure_blender.py` 用了 `Path.is_relative_to`，3.6 / 3.8 上会直接报错）
 - Node.js + npm
-- Blender **不用自己装**——流水线自动把官方便携版放到 `<project>/tools/`，校验 SHA-256
+- Blender **不用自己装**——流水线自动把官方便携版放到 `<project>/tools/`，校验 SHA-256。官方源在你的网络里被墙时，用 `RUIC_BLENDER_BASE` 指向镜像即可（例：`RUIC_BLENDER_BASE=https://mirrors.aliyun.com/blender/Blender4.5/`）；校验值取自同一个源，所以镜像要自己信得过
+- 验收脚本需要一个 Chromium 内核浏览器：系统装的 Chrome / Edge / Chromium 都行，Playwright 缓存里的 Chromium 也认，还可以用 `RUIC_BROWSER` 或 `--browser` 指定路径。**无 GUI 的 Linux（含 root / 容器）可以直接跑**：脚本在 Linux 上自动补 `--no-sandbox --disable-dev-shm-usage`
 
 ### 开口
 
@@ -75,7 +80,7 @@
 
 > "照这张图做一张闪卡，保留人物和构图，背景换成星空"
 
-Codex 会先把卡片规格说给你听，然后开工：画四层图 → 生成文字层 → 写配置 → 跑流水线 → 起本地服务 → 打开页面实测拖拽、翻面、滑块和手机布局 → 交付。
+它会先把卡片规格说给你听，然后开工：画四层图 → 生成文字层 → 写配置 → 跑流水线 → 起本地服务 → 打开页面实测拖拽、翻面、滑块和手机布局 → 交付。
 
 ### 你会收到
 
@@ -147,7 +152,7 @@ flowchart LR
 
 ```
 RuiC-card-skill/
-├── SKILL.md                    # Codex 读的"操作手册"
+├── SKILL.md                    # 宿主读的"操作手册"
 ├── references/
 │   ├── art-direction.md        # 分层画图的提示词写法、参考图处理
 │   ├── config.example.json     # 卡片配置示例
@@ -186,4 +191,5 @@ python scripts/package_skill.py RuiC-card-skill --out ~/Desktop/RuiC-card-skill.
 <div align="center">
   <img src="assets/wechat-donate.png" width="300" alt="微信赞赏码" />
   <p><strong>微信扫码赞赏</strong></p>
+  <p>微号：<strong>hrc_rch</strong>（说明来意）</p>
 </div>
